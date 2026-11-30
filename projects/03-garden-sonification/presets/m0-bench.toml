@@ -1,0 +1,36 @@
+# M0 bench preset: light and temperature/humidity on the bench (charter M0).
+# Indoors, so light is mapped over 1 to 2,000 lux, not full sun.
+# Try it: cover the light sensor (pitch falls), breathe on the SHT41 (a bell,
+# and the drone brightens with the humidity).
+
+[[voice]]
+name = "light_pitch"
+source = "illuminance"
+transforms = [
+  { type = "smooth", tau_s = 2 },
+  { type = "log", in_min = 1, in_max = 2000 },
+]
+target = "pitch"
+range = [45, 69]
+scale = { key = "D", scale = "dorian" }
+
+[[voice]]
+name = "humidity_brightness"
+source = "relative_humidity"
+transforms = [
+  { type = "smooth", tau_s = 3 },
+  { type = "linear", in_min = 30, in_max = 90 },
+]
+target = "filter_cutoff"
+range = [300, 4000]
+
+[[voice]]
+name = "breath_bell"
+source = "relative_humidity"
+transforms = [
+  { type = "rate_of_change", window_s = 3 },
+  { type = "threshold", level = 1.0, direction = "rising", hysteresis = 0.5 },
+  { type = "linear", in_min = -1, in_max = 1 },
+]
+target = "trigger"
+range = [0, 1]
