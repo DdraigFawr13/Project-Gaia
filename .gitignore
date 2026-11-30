@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+# Generated sample logs; commit only small hand-picked samples.
+projects/*/data/*.csv
