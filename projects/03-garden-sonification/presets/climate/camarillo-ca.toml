@@ -1,0 +1,22 @@
+# Camarillo, California (Morgan's garden). Assembled 2026-11-30 from published normals:
+# - tmax, tmin: NOAA 1991-2020 normals, Camarillo Airport USW00023136 (34.2167 N, 119.0833 W),
+#   via https://climate-charts.com/USA-Stations/CA/USW00023136.html, converted from °F.
+# - rh: derived, not published as RH. Monthly mean dew points (NOAA NCEI 1991-2020, Oxnard,
+#   via myperfectweather.com: 39 42 45 47 51 55 58 58 55 48 41 37 °F) turned into the relative
+#   humidity at the month's mean temperature, so the simulator reproduces those dew points.
+#   climate-zone.com lists 67-79% instead, from NASA POWER model estimates; not used.
+# - rain_days: "days with measurable rain", Oxnard, https://www.climate-zone.com/climate/us/oxnard
+#   (measurable means 0.01 in or more, so slightly more days than the simulator's 1 mm definition).
+# - clear_frac, cloudy_frac: clear (30% cloud or less) and cloudy (70% or more) days per month,
+#   same climate-zone.com page (NASA POWER modelled estimates), divided by days in the month.
+# Not covered: the summer marine layer (grey mornings that clear by midday).
+name = "Camarillo, California"
+source = "NOAA 1991-2020 normals (temperature, dew point) and climate-zone.com Oxnard (rain days, cloud); see comments"
+lat = 34.2167
+#              Jan    Feb    Mar    Apr    May    Jun    Jul    Aug    Sep    Oct    Nov    Dec
+tmax        = [20.7,  20.2,  20.8,  21.9,  22.3,  23.8,  25.8,  26.4,  26.7,  26.0,  23.6,  20.1]
+tmin        = [ 7.3,   7.0,   8.6,   9.5,  11.4,  14.3,  16.1,  16.3,  15.5,  12.7,   9.4,   6.7]
+rh          = [  51,    58,    61,    61,    67,    67,    66,    65,    59,    51,    47,    49]
+rain_days   = [   6,     6,     5,     4,     2,     1,   0.8,     1,     2,     4,     5,     5]
+clear_frac  = [0.39,  0.35,  0.35,  0.47,  0.52,  0.57,  0.68,  0.77,  0.67,  0.61,  0.50,  0.42]
+cloudy_frac = [0.29,  0.32,  0.26,  0.17,  0.10,  0.07,  0.03,  0.02,  0.07,  0.13,  0.17,  0.26]
