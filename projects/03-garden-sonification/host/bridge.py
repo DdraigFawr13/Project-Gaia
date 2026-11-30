@@ -8,6 +8,10 @@ Before hardware, play the synthetic day through the same path, 60x faster::
 
     python bridge.py --synthetic --speed 60 --preset ../presets/m0-bench.toml
 
+Or play a simulated weather day (weather_day.py) or any logged CSV, 480x (24 h in 180 s)::
+
+    python bridge.py --replay ../data/sim/june.csv --speed 480 --preset ../presets/m0-bench.toml
+
 Messages go to OSC ``/garden/<voice>/<target>`` on 127.0.0.1:57120, the port
 SuperCollider's language listens on by default (synth/supercollider/).
 """
@@ -71,14 +75,29 @@ def run(lines: Iterable[str], mapper: Mapper, send, log: TextIO | None = None,
     return stats
 
 
-def synthetic_lines(speed: float, seed: int = 1, sleep=time.sleep) -> Iterator[str]:
-    """The synthetic day as node lines, paced at ``speed`` times real time."""
+def paced_lines(rows: Iterable[tuple[float, int, str, float]], speed: float,
+                sleep=time.sleep) -> Iterator[str]:
+    """``(node_ts, seq, channel, value)`` rows as node lines, paced at ``speed`` times real time."""
     last_t = None
-    for seq, (t, ch, v) in enumerate(synthetic_day.iter_samples(seed=seed)):
+    for t, seq, ch, v in rows:
         if last_t is not None and t > last_t and speed > 0:
             sleep((t - last_t) / speed)
         last_t = t
         yield json.dumps({"t": int(t * 1000), "seq": seq, "ch": ch, "v": v})
+
+
+def synthetic_lines(speed: float, seed: int = 1, sleep=time.sleep) -> Iterator[str]:
+    """The synthetic day as node lines, paced at ``speed`` times real time."""
+    rows = ((t, seq, ch, v) for seq, (t, ch, v) in enumerate(synthetic_day.iter_samples(seed=seed)))
+    return paced_lines(rows, speed, sleep)
+
+
+def csv_lines(path: str, speed: float, sleep=time.sleep) -> Iterator[str]:
+    """A ``node_ts,seq,channel,value`` CSV (a log or a weather_day.py day) as node lines."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = ((float(r["node_ts"]), int(r["seq"]), r["channel"], float(r["value"]))
+                for r in csv.DictReader(f))
+        yield from paced_lines(rows, speed, sleep)
 
 
 def serial_lines(port: str, baud: int) -> Iterator[str]:
@@ -96,7 +115,8 @@ def main(argv=None) -> int:
     src = p.add_mutually_exclusive_group(required=True)
     src.add_argument("--port", help="serial port of the node, e.g. /dev/ttyUSB0 or COM3; '-' reads stdin")
     src.add_argument("--synthetic", action="store_true", help="play the synthetic day instead")
-    p.add_argument("--speed", type=float, default=60.0, help="synthetic playback speed (default 60x)")
+    src.add_argument("--replay", metavar="CSV", help="play a sample CSV, e.g. from weather_day.py")
+    p.add_argument("--speed", type=float, default=60.0, help="synthetic or replay playback speed (default 60x)")
     p.add_argument("--baud", type=int, default=115200)
     p.add_argument("--preset", required=True)
     p.add_argument("--osc", default="127.0.0.1:57120", help="host:port of the synthesizer")
@@ -107,6 +127,8 @@ def main(argv=None) -> int:
     sender = OscSender(host, int(port))
     if a.synthetic:
         lines = synthetic_lines(a.speed)
+    elif a.replay:
+        lines = csv_lines(a.replay, a.speed)
     elif a.port == "-":
         lines = sys.stdin
     else:

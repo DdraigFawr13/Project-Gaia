@@ -15,6 +15,6 @@ Every requirement in [CHARTER.md](../CHARTER.md) section 4 needs evidence here b
 | GSN-FR-017 | Not started | Stale-channel handling |
 | GSN-NFR-001 | Not started | Needs live mode and hardware |
 | GSN-NFR-002 | Not started | Part rating in parts list; measurement at M3 |
-| GSN-NFR-003 | Partial | CSV format used by `host/synthetic_day.py` (`test_csv_round_trip`); the logger's export is still to build |
+| GSN-NFR-003 | Partial | CSV format used by `host/synthetic_day.py` (`test_csv_round_trip`) and `host/weather_day.py` (`test_weather_day.py` `ReplayTest`); the logger's export is still to build |
 | GSN-NFR-004 | Done | One test class per FR-012 transform plus `test_scale.py`. Each test file was checked by planting a bug (7 bugs, all caught; see [log](log/2026-11-30.md)) |
 | GSN-SR-001 to SR-007 | Not started | Inspections and photos at M3/M4 |

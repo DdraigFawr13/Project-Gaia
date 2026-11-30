@@ -20,7 +20,7 @@ import argparse
 import csv
 import math
 import random
-from typing import Iterator
+from typing import Iterable, Iterator
 
 CHANNELS = ("soil_moisture", "illuminance", "air_temperature", "relative_humidity")
 UNITS = {"soil_moisture": "%", "illuminance": "lux",
@@ -89,14 +89,20 @@ def iter_samples(seed: int = 1, hours: float = 24.0, start_ts: float = 0.0
         yield t, "relative_humidity", round(min(100.0, max(0.0, rh)), 2)
 
 
-def write_csv(path: str, seed: int = 1, hours: float = 24.0, start_ts: float = 0.0) -> int:
+def write_rows(path: str, rows: Iterable[tuple[float, int, str, float]]) -> int:
+    """Write ``(node_ts, seq, channel, value)`` rows as the sample CSV; return the row count."""
     n = 0
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["node_ts", "seq", "channel", "value"])
-        for n, (t, ch, v) in enumerate(iter_samples(seed, hours, start_ts), start=1):
-            w.writerow([t, n, ch, v])
+        for n, row in enumerate(rows, start=1):
+            w.writerow(row)
     return n
+
+
+def write_csv(path: str, seed: int = 1, hours: float = 24.0, start_ts: float = 0.0) -> int:
+    return write_rows(path, ((t, n, ch, v) for n, (t, ch, v)
+                             in enumerate(iter_samples(seed, hours, start_ts), start=1)))
 
 
 def read_csv(path: str) -> Iterator[tuple[float, str, float]]:

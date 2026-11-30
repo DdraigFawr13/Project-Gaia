@@ -1,0 +1,15 @@
+# Illustrative mid-latitude temperate climate (cold winters, warm summers).
+# NOT a real station: the numbers are rounded, plausible values so the
+# simulator runs out of the box. For your garden, build a real profile with
+#   python fetch_normals.py --lat <lat> --lon <lon> --out ../presets/climate/home.toml
+# and pass --climate to weather_day.py.
+name = "Temperate example (illustrative)"
+source = "Hand-written illustrative values, not measured"
+lat = 45.0  # northern hemisphere; only used to warn about a season mix-up
+#            Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+tmax        = [ 1.0,  2.5,  7.5, 14.0, 20.0, 25.0, 27.5, 26.5, 22.0, 15.0,  8.0,  2.5]
+tmin        = [-6.0, -5.0, -1.0,  4.0,  9.5, 14.5, 17.5, 16.5, 12.5,  6.0,  1.0, -3.5]
+rh          = [  80,   77,   72,   66,   66,   68,   70,   73,   76,   77,   80,   82]
+rain_days   = [  11,    9,   10,   11,   11,   10,    9,    9,    9,   10,   11,   11]
+clear_frac  = [0.20, 0.25, 0.25, 0.25, 0.30, 0.35, 0.40, 0.40, 0.35, 0.25, 0.15, 0.15]
+cloudy_frac = [0.55, 0.45, 0.45, 0.40, 0.30, 0.25, 0.20, 0.20, 0.25, 0.40, 0.55, 0.60]
