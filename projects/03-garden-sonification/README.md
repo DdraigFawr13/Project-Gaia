@@ -5,7 +5,7 @@ Garden sensors drive a software synthesizer, live or as a time-compressed replay
 ## State (2026-11-30)
 
 - Mapping core for M2 built and tested against synthetic data: transforms, scale quantizer, preset loader ([traceability](docs/traceability.md)).
-- Open decisions D-01 to D-05: [docs/decisions/](docs/decisions/). M0 needs D-01 and D-03.
+- Decisions: [docs/decisions/](docs/decisions/). D-03 accepted (code-based synthesis). D-01 is open and blocks M0; D-02, D-04 and D-05 can wait.
 - M0/M1 [parts list](docs/wiring/parts-list.md) and [wiring table](docs/wiring/wiring-table.md) wait for owner review. Nothing is bought.
 
 ## Run
