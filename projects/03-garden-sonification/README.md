@@ -18,6 +18,13 @@ python synthetic_day.py --out ../data/synthetic-24h.csv          # 345,600-row s
 python -m mapper ../presets/example-garden-day.toml              # run a preset over the synthetic day
 ```
 
+## M0 bench proof
+
+1. Install the [SuperCollider](https://supercollider.github.io/) IDE, open `synth/supercollider/garden-m0.scd` and run it (Ctrl+Enter inside the outer brackets).
+2. Hear it before the hardware arrives, from `host/`: `python bridge.py --synthetic --speed 60 --preset ../presets/m0-bench.toml`
+3. When the parts arrive: wire per [the wiring table](docs/wiring/wiring-table.md), open `firmware/garden-node-m0/` in the Arduino IDE with the ESP32 board package and the two Adafruit libraries named at the top of the sketch, upload, then run `python -m pip install pyserial` and `python bridge.py --port <serial port> --preset ../presets/m0-bench.toml --log ../data/m0.csv`.
+4. Cover the light sensor (the drone's pitch falls) and breathe on the SHT41 (a bell rings and the drone brightens).
+
 ## Layout
 
 | Folder | Holds |
@@ -25,8 +32,10 @@ python -m mapper ../presets/example-garden-day.toml              # run a preset 
 | `docs/decisions/` | One file per open or settled decision |
 | `docs/log/` | Dated work log |
 | `docs/wiring/` | Parts list and wiring table |
-| `firmware/` | Node firmware (after D-01) |
-| `host/mapper/` | Transforms, scale quantizer, preset loader, engine |
+| `firmware/` | Node firmware: `garden-node-m0/` is the bench sketch |
+| `host/mapper/` | Transforms, scale quantizer, preset loader, engine, OSC output |
+| `host/bridge.py` | Node serial or synthetic day into the mapper, out as OSC, with a CSV log |
+| `synth/` | Synthesizer patches (SuperCollider) |
 | `host/logger/` | Logger (M1) |
 | `host/tests/` | Unit tests |
 | `presets/` | Mapping configuration files (TOML) |

@@ -20,4 +20,4 @@
 **(a) Code-based synthesis environment.** Morgan approved it in the project thread on 2026-11-30.
 
 - **Why:** sound definitions live in the repo next to the presets, so a logged day re-renders exactly (FR-016) and pieces stay reproducible. SR-007 licensing is simpler because the sound is self-generated.
-- **Still open:** which environment. Pick it at the start of M0, and check that it accepts OSC and/or MIDI (FR-014).
+- **Environment:** SuperCollider (picked by Claude on 2026-11-30 as the default for M0; Morgan can change it). It is free, code-based, and listens for OSC on port 57120 by default.

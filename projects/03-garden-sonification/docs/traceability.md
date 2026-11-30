@@ -5,11 +5,11 @@ Every requirement in [CHARTER.md](../CHARTER.md) section 4 needs evidence here b
 | Requirement | Status | Evidence |
 |---|---|---|
 | GSN-FR-001 to FR-005 | Not started | Needs hardware (M1) |
-| GSN-FR-010 | Not started | Logger (M1) |
+| GSN-FR-010 | Partial | `host/bridge.py` logs node and receive timestamps per sample (`test_osc_bridge.py` `test_lines_to_log_and_messages`). Persistent M1 logger still to build |
 | GSN-FR-011 | Done for the engine core | `host/mapper/config.py`; `host/tests/test_config_engine.py` `ConfigTest`. MIDI/OSC addressing of targets waits on FR-014 |
 | GSN-FR-012 | Done | `host/mapper/transforms.py`; `host/tests/test_transforms.py`: `LinearTest`, `LogTest`, `RateOfChangeTest`, `ThresholdTest`, `SmoothTest` |
 | GSN-FR-013 | Done | `host/mapper/scale.py`; `host/tests/test_scale.py` |
-| GSN-FR-014 | Not started | Waits on D-03 |
+| GSN-FR-014 | Partial | OSC: `host/mapper/osc.py`, `test_osc_bridge.py` `OscEncodeTest`. MIDI not built |
 | GSN-FR-015 | Not started | Live and replay modes |
 | GSN-FR-016 | Partial | Engine determinism: `test_config_engine.py` `test_synthetic_day_runs_are_identical`. Replay from a log still to build |
 | GSN-FR-017 | Not started | Stale-channel handling |
