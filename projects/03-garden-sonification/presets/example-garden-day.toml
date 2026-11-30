@@ -1,0 +1,58 @@
+# Starter preset that exercises every transform on the synthetic day.
+# It is a test fixture and a template, not one of the three listenable
+# presets M2 needs (O-3): those come from listening, after D-03.
+
+[[voice]]
+name = "soil_drone"
+source = "soil_moisture"
+transforms = [
+  { type = "smooth", tau_s = 60 },
+  { type = "linear", in_min = 20, in_max = 70 },
+]
+target = "pitch"
+range = [38, 62]
+scale = { key = "D", scale = "dorian" }
+
+[[voice]]
+name = "light_brightness"
+source = "illuminance"
+transforms = [
+  { type = "smooth", tau_s = 5 },
+  { type = "log", in_min = 1, in_max = 100000 },
+]
+target = "filter_cutoff"
+range = [0, 127]
+
+[[voice]]
+name = "cloud_bell"
+source = "illuminance"
+transforms = [
+  { type = "smooth", tau_s = 10 },
+  { type = "rate_of_change", window_s = 30 },
+  { type = "threshold", level = -400, direction = "falling", hysteresis = 100 },
+  { type = "linear", in_min = -1, in_max = 1 },
+]
+target = "trigger"
+range = [0, 1]
+
+[[voice]]
+name = "watering_swell"
+source = "soil_moisture"
+transforms = [
+  { type = "smooth", tau_s = 20 },
+  { type = "rate_of_change", window_s = 60 },
+  { type = "linear", in_min = 0, in_max = 0.15 },
+]
+target = "pitch"
+range = [62, 86]
+scale = { key = "D", scale = "major_pentatonic" }
+
+[[voice]]
+name = "warmth"
+source = "air_temperature"
+transforms = [
+  { type = "smooth", tau_s = 120 },
+  { type = "linear", in_min = 5, in_max = 30 },
+]
+target = "reverb_mix"
+range = [0.1, 0.8]
