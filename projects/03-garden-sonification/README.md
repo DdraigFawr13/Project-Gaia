@@ -6,7 +6,7 @@ Garden sensors drive a software synthesizer, live or as a time-compressed replay
 
 - Mapping core for M2 built and tested against synthetic data: transforms, scale quantizer, preset loader ([traceability](docs/traceability.md)).
 - Decisions: [docs/decisions/](docs/decisions/). Accepted: D-01 native firmware, D-03 code-based synthesis, D-04 solar with battery. Open: D-02 host (due M1), D-05 v1.1 channels (after M4).
-- M0/M1 [parts list](docs/wiring/parts-list.md) approved 2026-11-30; specific parts next. [Wiring table](docs/wiring/wiring-table.md) pin numbers follow the board choice.
+- M0/M1 [parts list](docs/wiring/parts-list.md) approved 2026-11-30, specific parts picked; Morgan buys. [Wiring table](docs/wiring/wiring-table.md) pin numbers follow the board choice.
 
 ## Run
 
