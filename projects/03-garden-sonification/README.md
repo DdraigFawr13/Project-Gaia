@@ -13,10 +13,24 @@ Garden sensors drive a software synthesizer, live or as a time-compressed replay
 Needs Python 3.11 or later; no packages to install. From `host/`:
 
 ```
-python -m unittest discover -s tests -t .                       # tests (about 3 s)
+python -m unittest discover -s tests -t .                       # tests (about 14 s)
 python synthetic_day.py --out ../data/synthetic-24h.csv          # 345,600-row synthetic day
 python -m mapper ../presets/example-garden-day.toml              # run a preset over the synthetic day
 ```
+
+## Simulate weather days for tuning
+
+`host/weather_day.py` makes realistic sensor days for a place and date, in the same CSV format the node log uses, so presets can be tuned before hardware. The sun path comes from the latitude, longitude and date; day types are `clear`, `passing` (clouds crossing the sun), `overcast`, `rain`, or `typical` (drawn from the climate's monthly odds), with optional watering times and lost-sample gaps. From `host/`:
+
+```
+python fetch_normals.py --lat 51.5 --lon -0.12 --out ../presets/climate/home.toml   # once, needs internet
+python weather_day.py --lat 51.5 --lon -0.12 --date 2027-06-21 --climate ../presets/climate/home.toml --suite ../data/sim/june
+python -m mapper ../presets/example-garden-day.toml ../data/sim/june/2027-06-21-passing.csv
+python bridge.py --replay ../data/sim/june/2027-06-21-rain.csv --speed 480 --preset ../presets/m0-bench.toml   # hear 24 h in 3 min
+python weather_day.py --lat 51.5 --lon -0.12 --date 2027-04-01 --day typical --days 7 --watering 19:00=10 --gaps 2 --out ../data/sim/week.csv
+```
+
+`--suite` writes one day of each type plus a watered clear day. Without `--climate` it uses `presets/climate/temperate-example.toml`, which is illustrative, not a real place. Constants marked `assumption` in `weather_day.py` (soil drying rate, cloud cooling, light efficacy) are plausible values, not measurements: fit them to the first real log after M1.
 
 ## M0 bench proof
 
@@ -34,7 +48,9 @@ python -m mapper ../presets/example-garden-day.toml              # run a preset 
 | `docs/wiring/` | Parts list and wiring table |
 | `firmware/` | Node firmware: `garden-node-m0/` is the bench sketch |
 | `host/mapper/` | Transforms, scale quantizer, preset loader, engine, OSC output |
-| `host/bridge.py` | Node serial or synthetic day into the mapper, out as OSC, with a CSV log |
+| `host/bridge.py` | Node serial, synthetic day or a replayed CSV into the mapper, out as OSC, with a CSV log |
+| `host/weather_day.py`, `host/fetch_normals.py` | Weather-day simulator and the climate-file builder |
+| `presets/climate/` | Climate files (monthly normals) for the simulator |
 | `synth/` | Synthesizer patches (SuperCollider) |
 | `host/logger/` | Logger (M1) |
 | `host/tests/` | Unit tests |
