@@ -1,6 +1,6 @@
 # D-03 Synthesizer
 
-- **Status:** Open. Owner decides. Due at M0.
+- **Status:** Accepted (2026-11-30). Option (a).
 - **Charter:** section 7. Affects GSN-FR-014, O-3, O-5, SR-007.
 
 ## Options
@@ -17,4 +17,7 @@
 
 ## Decision
 
-Not made yet.
+**(a) Code-based synthesis environment.** Morgan approved it in the project thread on 2026-11-30.
+
+- **Why:** sound definitions live in the repo next to the presets, so a logged day re-renders exactly (FR-016) and pieces stay reproducible. SR-007 licensing is simpler because the sound is self-generated.
+- **Still open:** which environment. Pick it at the start of M0, and check that it accepts OSC and/or MIDI (FR-014).
