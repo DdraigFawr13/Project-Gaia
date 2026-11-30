@@ -1,6 +1,6 @@
 # D-01 Microcontroller and firmware framework
 
-- **Status:** Open. Owner decides. Due at M0.
+- **Status:** Accepted (2026-11-30). Option (a).
 - **Charter:** section 7. Affects GSN-FR-001 to FR-005, NFR-002.
 
 ## Options
@@ -18,4 +18,7 @@
 
 ## Decision
 
-Not made yet.
+**(a) Native firmware.** Morgan chose it in the project thread on 2026-11-30, following Claude's recommendation.
+
+- **Why:** FR-002 (timestamps and sequence numbers) and FR-003 (600 s buffer, delivered on reconnect) are core to O-1's 99% target. In native firmware they are plain code that can be unit-tested, like the mapper. A declarative framework would need custom code for both.
+- **Still open:** the exact board and toolchain (for example the Arduino framework), picked when the parts list is approved. That choice fills the pin numbers in [the wiring table](../wiring/wiring-table.md).
