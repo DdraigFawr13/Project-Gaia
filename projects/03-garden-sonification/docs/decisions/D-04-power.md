@@ -1,6 +1,6 @@
 # D-04 Power
 
-- **Status:** Open. Owner decides. Due at M3.
+- **Status:** Accepted (2026-11-30). Option (b).
 - **Charter:** section 7. Affects GSN-SR-001, SR-003, SR-004, SR-005, O-1.
 
 ## Options
@@ -17,4 +17,8 @@
 
 ## Decision
 
-Not made yet. Bench milestones M0 and M1 run from USB power, so this can wait.
+**(b) Solar panel with battery.** Morgan chose it on the decisions form on 2026-11-30 (Claude had recommended (a) for reliability).
+
+- **Why:** placement freedom in the garden.
+- **What it commits us to:** SR-004 (protection circuit or BMS, fused output, shading from direct sun). Size the panel and battery at M3 from the node's average current measured at M1, with winter sun in mind; O-1 needs 7 days without a gap.
+- **Fallback:** if the measured current makes solar impractical, come back to option (a) with new evidence.

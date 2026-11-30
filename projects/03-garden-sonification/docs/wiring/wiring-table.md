@@ -7,13 +7,13 @@ All signals are 3.3 V logic. Power every sensor from the board's 3.3 V output so
 | Signal | From | To (pin function) | Board pin | Voltage | Connector (bench) | Milestone |
 |---|---|---|---|---|---|---|
 | USB power and serial | Host USB port | Board USB | USB | 5 V in, regulated to 3.3 V on the board | USB cable (part 2) | M0 |
-| Soil probe supply | Board 3.3 V out | Probe VCC | TBD | 3.3 V | Jumper wire, probe's 3-pin header | M0 |
-| Soil probe ground | Board GND | Probe GND | TBD | 0 V | Jumper wire | M0 |
-| Soil moisture (analog) | Probe AOUT | Analog input (ADC) | TBD | 0 to 3.3 V max; check the probe's real output range | Jumper wire | M0 |
-| I2C clock (SCL) | Board | Light sensor SCL, temp/RH sensor SCL | TBD | 3.3 V | Breadboard bus row | M0 (light), M1 (temp/RH) |
-| I2C data (SDA) | Board | Light sensor SDA, temp/RH sensor SDA | TBD | 3.3 V | Breadboard bus row | M0, M1 |
-| Sensor supply | Board 3.3 V out | Light sensor VCC, temp/RH sensor VCC | TBD | 3.3 V | Breadboard power rail | M0, M1 |
-| Sensor ground | Board GND | Light sensor GND, temp/RH sensor GND | TBD | 0 V | Breadboard ground rail | M0, M1 |
+| Soil probe supply | Board 3.3 V out | Probe VCC | TBD | 3.3 V | Jumper wire, probe's 3-pin header | M1 |
+| Soil probe ground | Board GND | Probe GND | TBD | 0 V | Jumper wire | M1 |
+| Soil moisture (analog) | Probe AOUT | Analog input (ADC) | TBD | 0 to 3.3 V max; check the probe's real output range | Jumper wire | M1 |
+| I2C clock (SCL) | Board | Light sensor SCL, temp/RH sensor SCL | TBD | 3.3 V | Breadboard bus row | M0 |
+| I2C data (SDA) | Board | Light sensor SDA, temp/RH sensor SDA | TBD | 3.3 V | Breadboard bus row | M0 |
+| Sensor supply | Board 3.3 V out | Light sensor VCC, temp/RH sensor VCC | TBD | 3.3 V | Breadboard power rail | M0 |
+| Sensor ground | Board GND | Light sensor GND, temp/RH sensor GND | TBD | 0 V | Breadboard ground rail | M0 |
 | Supply voltage report (FR-004) | Board supply rail via divider, or the board's internal measurement | Analog input (ADC) | TBD | Divided to below 3.3 V | On-board or 2 resistors | M1 |
 | Link strength report (FR-004) | Radio | Firmware reads it | n/a | n/a | n/a | M1 |
 

@@ -1,6 +1,6 @@
 # D-02 Host
 
-- **Status:** Open. Owner decides. Due at M1.
+- **Status:** Open. Morgan chose "decide later" on the decisions form (2026-11-30). Due at M1.
 - **Charter:** section 7. Affects GSN-FR-010, FR-014 to FR-017, NFR-001.
 
 ## Options
