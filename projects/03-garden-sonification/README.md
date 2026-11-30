@@ -23,14 +23,14 @@ python -m mapper ../presets/example-garden-day.toml              # run a preset 
 `host/weather_day.py` makes realistic sensor days for a place and date, in the same CSV format the node log uses, so presets can be tuned before hardware. The sun path comes from the latitude, longitude and date; day types are `clear`, `passing` (clouds crossing the sun), `overcast`, `rain`, or `typical` (drawn from the climate's monthly odds), with optional watering times and lost-sample gaps. From `host/`:
 
 ```
-python fetch_normals.py --lat 51.5 --lon -0.12 --out ../presets/climate/home.toml   # once, needs internet
-python weather_day.py --lat 51.5 --lon -0.12 --date 2027-06-21 --climate ../presets/climate/home.toml --suite ../data/sim/june
+python weather_day.py --lat 34.22 --lon -119.04 --utc-offset -7 --date 2027-06-21 --suite ../data/sim/june
 python -m mapper ../presets/example-garden-day.toml ../data/sim/june/2027-06-21-passing.csv
-python bridge.py --replay ../data/sim/june/2027-06-21-rain.csv --speed 480 --preset ../presets/m0-bench.toml   # hear 24 h in 3 min
-python weather_day.py --lat 51.5 --lon -0.12 --date 2027-04-01 --day typical --days 7 --watering 19:00=10 --gaps 2 --out ../data/sim/week.csv
+python bridge.py --replay ../data/sim/june/2027-06-21-clear.csv --speed 480 --preset ../presets/m0-bench.toml   # hear 24 h in 3 min
+python weather_day.py --lat 34.22 --lon -119.04 --date 2027-01-10 --day typical --days 7 --watering 07:00=10 --gaps 2 --out ../data/sim/week.csv
+python fetch_normals.py --lat 34.22 --lon -119.04 --out ../presets/climate/home.toml   # optional, needs internet
 ```
 
-`--suite` writes one day of each type plus a watered clear day. Without `--climate` it uses `presets/climate/temperate-example.toml`, which is illustrative, not a real place. Constants marked `assumption` in `weather_day.py` (soil drying rate, cloud cooling, light efficacy) are plausible values, not measurements: fit them to the first real log after M1.
+`--suite` writes one day of each type plus a watered clear day. Without `--climate` it uses `presets/climate/camarillo-ca.toml`, built from published normals for Camarillo (sources in the file). `temperate-example.toml` is illustrative, not a real place. Use `--utc-offset -7` for summer dates (daylight saving); the default is −8. Constants marked `assumption` in `weather_day.py` (soil drying rate, cloud cooling, light efficacy) are plausible values, not measurements: fit them to the first real log after M1.
 
 ## M0 bench proof
 

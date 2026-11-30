@@ -50,7 +50,8 @@ from synthetic_day import CHANNELS, write_rows
 
 DAY_TYPES = ("clear", "passing", "overcast", "rain")
 SUITE = ("clear", "passing", "overcast", "rain", "watering")
-DEFAULT_CLIMATE = Path(__file__).resolve().parent.parent / "presets" / "climate" / "temperate-example.toml"
+CLIMATE_DIR = Path(__file__).resolve().parent.parent / "presets" / "climate"
+DEFAULT_CLIMATE = CLIMATE_DIR / "camarillo-ca.toml"  # Morgan's garden
 DAY_S = 86_400
 
 # Light. Haurwitz clear-sky irradiance (W/m²) times a luminous efficacy.

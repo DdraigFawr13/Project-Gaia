@@ -18,7 +18,7 @@ from tests.test_config_engine import PRESETS
 
 LONDON = wd.Site(51.5074, -0.1278, 1.0)  # BST in June
 JUNE = date(2027, 6, 21)
-CLIMATE = wd.load_climate(wd.DEFAULT_CLIMATE)
+CLIMATE = wd.load_climate(wd.CLIMATE_DIR / "temperate-example.toml")
 
 
 def by_channel(rows):
@@ -176,6 +176,12 @@ class OptionsTest(unittest.TestCase):
 
 
 class ClimateFileTest(unittest.TestCase):
+    def test_shipped_climate_files_load(self):
+        files = sorted(wd.CLIMATE_DIR.glob("*.toml"))
+        self.assertIn(wd.DEFAULT_CLIMATE, files)
+        for path in files:
+            self.assertEqual(len(wd.load_climate(path).tmax), 12, path)
+
     def write(self, text):
         d = tempfile.mkdtemp()
         path = os.path.join(d, "c.toml")
