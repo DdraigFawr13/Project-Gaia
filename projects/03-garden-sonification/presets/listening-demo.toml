@@ -2,10 +2,10 @@
 # clips (host/render_audio.py) sound different from one another.
 # A starting point for the M2 listening presets (O-3), not one of them.
 #
-#   soil moisture   -> drone root note (wetter soil, higher drone)
-#   light           -> drone brightness (filter cutoff, Hz)
+#   soil moisture   -> pad root note (wetter soil, higher pad)
+#   light           -> pad brightness (level of the upper partials)
 #   light dropping  -> a bell when a cloud crosses the sun
-#   temperature     -> drone detune (hot air beats and shimmers)
+#   temperature     -> pad detune (hot air beats and shimmers)
 #   humidity        -> high "mist" partials and a wetter reverb
 #   humidity jump   -> a bell (rain, watering, someone breathing on it)
 #   soil rising     -> water plucks climbing a pentatonic scale
@@ -31,8 +31,8 @@ transforms = [
   { type = "smooth", tau_s = 5 },
   { type = "log", in_min = 1, in_max = 100000 },
 ]
-target = "filter_cutoff"
-range = [350, 2600]
+target = "brightness"
+range = [0.15, 1]
 
 [[voice]]
 name = "cloud_bell"
@@ -54,7 +54,7 @@ transforms = [
   { type = "linear", in_min = 5, in_max = 35 },
 ]
 target = "detune"
-range = [0.0005, 0.01]
+range = [0.0005, 0.004]
 
 [[voice]]
 name = "mist"

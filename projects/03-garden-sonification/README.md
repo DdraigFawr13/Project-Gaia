@@ -34,7 +34,7 @@ python fetch_normals.py --lat 34.22 --lon -119.04 --out ../presets/climate/home.
 
 ## Condition clips
 
-`host/render_audio.py` renders short clips of what the garden would sound like under set conditions in Camarillo: a dry hot afternoon, a just-watered morning, a foggy dawn, a windy day and a clear night. Each scene simulates the day with `weather_day.py`, maps it with `presets/listening-demo.toml` and plays one to two hours of garden time in 30 seconds through a Python port of the SuperCollider voices (plus mist, water-pluck, wind and reverb voices). It needs numpy (`python -m pip install numpy`). From `host/`:
+`host/render_audio.py` renders short clips of what the garden would sound like under set conditions in Camarillo: a dry hot afternoon, a just-watered morning, a foggy dawn, a windy day, a stormy day and a clear night. Each scene simulates the day with `weather_day.py`, maps it with `presets/listening-demo.toml` and plays one to two hours of garden time in 30 seconds over a soft ambient pad, with the SuperCollider patch's bells plus mist, water-pluck, wind and reverb voices. It needs numpy (`python -m pip install numpy`). From `host/`:
 
 ```
 python render_audio.py --out ../data/audio --mp3          # every scene; --scene NAME for one

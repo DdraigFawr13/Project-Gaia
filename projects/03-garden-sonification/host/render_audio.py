@@ -3,8 +3,9 @@
 Each scene simulates a Camarillo day with ``weather_day``, runs it through the
 mapper with a preset (default ``presets/listening-demo.toml``), and plays a
 window of garden time, sped up, through a Python port of the SuperCollider
-voices in ``synth/supercollider/garden-m0.scd`` (saw drone through a resonant
-low-pass, sine bells), plus mist, water-pluck, wind and reverb voices.
+voices in ``synth/supercollider/garden-m0.scd`` (its sine bells; the saw drone
+is replaced by a soft sine pad after Morgan's first listen), plus mist,
+water-pluck, wind and reverb voices.
 
 It is for hearing what the mapping does before hardware and before the
 SuperCollider patch has been run; it is not the performance synth.
@@ -16,7 +17,7 @@ Needs numpy (the rest of ``host/`` is stdlib only). From ``host/``::
 
 Scenes adjust the simulator where it has no knob for the condition (see
 ``SCENES``): a dry offshore-wind day lowers the dew point, fog raises it and
-dims the light, and the windy scene adds a simulated ``wind_speed`` channel,
+dims the light, and the windy and stormy scenes add a simulated ``wind_speed`` channel,
 which no M0/M1 node has (wind is a D-05 candidate).
 """
 
@@ -78,6 +79,9 @@ SCENES = {s.name: s for s in [
     Scene("windy-day", "Windy day with passing clouds (March)",
           date(2027, 3, 16), "passing", "11:30", 1.0, gust_sigma=(0.6, 0.2),
           wind=(8.0, 3.0), seed=5),
+    Scene("stormy-day", "Stormy day: rain showers and strong wind (January)",
+          date(2027, 1, 14), "rain", "10:00", 2.0, utc_offset=-8.0,
+          gust_sigma=(0.6, 0.3), wind=(11.0, 4.0), seed=7),
     Scene("night", "Clear night, 1 to 3 AM (August)",
           date(2027, 8, 10), "clear", "01:00", 2.0, soil_start=30.0),
 ]}
@@ -182,42 +186,6 @@ def midicps(m):
     return 440.0 * 2 ** ((np.asarray(m) - 69) / 12)
 
 
-def saw(freq: np.ndarray) -> np.ndarray:
-    """Band-limited (polyBLEP) sawtooth with a time-varying frequency."""
-    dt = freq / SR
-    ph = np.cumsum(dt) % 1.0
-    y = 2 * ph - 1
-    a = ph < dt
-    t = ph[a] / dt[a]
-    y[a] -= t + t - t * t - 1
-    b = ph > 1 - dt
-    t = (ph[b] - 1) / dt[b]
-    y[b] -= t * t + t + t + 1
-    return y
-
-
-def rlpf(x: np.ndarray, cutoff: np.ndarray, rq: float = 0.35, block: int = 32) -> np.ndarray:
-    """Resonant 2-pole low-pass like SuperCollider's RLPF (RBJ biquad)."""
-    y = np.empty_like(x)
-    x1 = x2 = y1 = y2 = 0.0
-    xs = x.tolist()
-    for s in range(0, len(xs), block):
-        w = 2 * math.pi * min(float(cutoff[s]), SR * 0.45) / SR
-        alpha = math.sin(w) * rq / 2
-        cw = math.cos(w)
-        a0 = 1 + alpha
-        b0 = (1 - cw) / 2 / a0
-        b1 = (1 - cw) / a0
-        a1 = -2 * cw / a0
-        a2 = (1 - alpha) / a0
-        for i in range(s, min(s + block, len(xs))):
-            xi = xs[i]
-            yi = b0 * (xi + x2) + b1 * x1 - a1 * y1 - a2 * y2
-            x2, x1, y2, y1 = x1, xi, y1, yi
-            y[i] = yi
-    return y
-
-
 def bell(out: np.ndarray, at: float, freq: float, amp: float, pan: float,
          decay: float = 4.0, partials=((1, 1), (2.01, 0.4), (3.03, 0.2))) -> None:
     """The patch's gardenBell: three sine partials, percussive envelope."""
@@ -265,20 +233,29 @@ def render(c: Controls, seconds: float, seed: int = 1) -> np.ndarray:
     rng = np.random.default_rng(seed)
     prng = random.Random(seed)
 
-    # Drone: three saws (root, detuned root, octave below) through RLPF.
-    f = _audio(midicps(_curve(c, "soil_drone", 45, nc, 1.5)), n)
-    det = _audio(_curve(c, "heat_shimmer", 0.004, nc, 1.0), n)
-    cutoff = _audio(_curve(c, "light_brightness", 1200, nc, 1.0), n)
-    raw = np.stack([saw(f) + 0.5 * saw(f * 0.5), saw(f * (1 + det)) + 0.5 * saw(f * 0.5 * (1 - det))])
-    drone = np.stack([rlpf(raw[0], cutoff), rlpf(raw[1], cutoff)], axis=1) * 0.15
+    # Pad: soft sine partials (sub-octave, root, fifth, octaves), each a
+    # slowly breathing, detuned stereo pair. Light opens the upper partials.
+    f = _audio(midicps(_curve(c, "soil_drone", 45, nc, 4.0)), n)
+    det = _audio(_curve(c, "heat_shimmer", 0.004, nc, 2.0), n)
+    bright = _audio(_curve(c, "light_brightness", 0.5, nc, 2.0), n)
+    t = np.arange(n) / SR
+    drone = np.zeros((n, 2))
+    partials = [(0.5, 0.7, False), (1, 1.0, False), (1.5, 0.3, True), (2, 0.25, True),
+                (3, 0.1, True), (4, 0.05, True)]
+    for k, (r, w, upper) in enumerate(partials):
+        breath = 0.7 + 0.3 * np.sin(2 * np.pi * (0.031 + 0.017 * k) * t + 1.3 * k)
+        amp = w * breath * (bright if upper else 1.0)
+        for ch, sign in enumerate((-1, 1)):
+            ph = 2 * np.pi * np.cumsum(f * r * (1 + sign * det / 2)) / SR + rng.uniform(0, 6.3)
+            drone[:, ch] += np.sin(ph) * amp
+    drone *= 0.02
 
     # Mist: high partials of the drone, swelling with humidity.
     mist = _audio(_curve(c, "mist", 0.5, nc, 2.0), n) ** 2
-    t = np.arange(n) / SR
     sh = np.zeros((n, 2))
     for k, (r, pan) in enumerate([(4, -0.6), (6.01, 0.5), (8.02, -0.2), (9.97, 0.7)]):
         am = 0.5 + 0.5 * np.sin(2 * np.pi * (0.07 + 0.03 * k) * t + k)
-        sig = np.sin(2 * np.pi * np.cumsum(f * r) / SR) * am * mist * 0.018 / (1 + 0.4 * k)
+        sig = np.sin(2 * np.pi * np.cumsum(f * r) / SR) * am * mist * 0.006 / (1 + 0.4 * k)
         sh[:, 0] += sig * math.cos((pan + 1) * math.pi / 4)
         sh[:, 1] += sig * math.sin((pan + 1) * math.pi / 4)
 
@@ -304,7 +281,7 @@ def render(c: Controls, seconds: float, seed: int = 1) -> np.ndarray:
         for ch in range(2):
             bands = [np.roll(b, 977 * (ch + 1)) for b in bands]
             mix = bands[0] * (1 - w) + bands[1] * w + bands[2] * np.clip(w - 0.5, 0, 1)
-            wind[:, ch] = mix * w ** 1.5 * 0.06
+            wind[:, ch] = mix * w ** 1.5 * 0.04
 
     dry = drone + sh + ev + wind
     mix = _audio(_curve(c, "air_reverb", 0.3, nc, 2.0), n)[:, None]
@@ -315,8 +292,9 @@ def render(c: Controls, seconds: float, seed: int = 1) -> np.ndarray:
     env[:fade] = np.linspace(0, 1, fade) ** 2
     env[-fade:] = np.linspace(1, 0, fade) ** 2
     out *= env[:, None]
-    # Same loudness for every clip (so they compare), soft-limited below 0 dBFS.
-    out *= 0.18 / (np.sqrt(np.mean(out ** 2)) + 1e-12)
+    # Same pad loudness in every clip (so they compare): bells, plucks and
+    # chimes sit on top of it rather than being squashed to one level.
+    out *= 0.08 / (np.sqrt(np.mean(drone ** 2)) + 1e-12)
     out = np.tanh(out / 0.89) * 0.89
     return out
 
