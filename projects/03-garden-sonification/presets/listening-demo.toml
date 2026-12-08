@@ -1,0 +1,122 @@
+# Listening-demo preset: every sensor channel gets a voice, so condition
+# clips (host/render_audio.py) sound different from one another.
+# A starting point for the M2 listening presets (O-3), not one of them.
+#
+#   soil moisture   -> drone root note (wetter soil, higher drone)
+#   light           -> drone brightness (filter cutoff, Hz)
+#   light dropping  -> a bell when a cloud crosses the sun
+#   temperature     -> drone detune (hot air beats and shimmers)
+#   humidity        -> high "mist" partials and a wetter reverb
+#   humidity jump   -> a bell (rain, watering, someone breathing on it)
+#   soil rising     -> water plucks climbing a pentatonic scale
+#   wind (preview)  -> noise wash and wind chimes. There is no wind sensor yet:
+#                      wind is on the D-05 shortlist for after M4, so these two
+#                      voices only run on simulated wind.
+
+[[voice]]
+name = "soil_drone"
+source = "soil_moisture"
+transforms = [
+  { type = "smooth", tau_s = 60 },
+  { type = "linear", in_min = 15, in_max = 50 },
+]
+target = "pitch"
+range = [38, 50]
+scale = { key = "D", scale = "dorian" }
+
+[[voice]]
+name = "light_brightness"
+source = "illuminance"
+transforms = [
+  { type = "smooth", tau_s = 5 },
+  { type = "log", in_min = 1, in_max = 100000 },
+]
+target = "filter_cutoff"
+range = [350, 2600]
+
+[[voice]]
+name = "cloud_bell"
+source = "illuminance"
+transforms = [
+  { type = "smooth", tau_s = 10 },
+  { type = "rate_of_change", window_s = 30 },
+  { type = "threshold", level = -300, direction = "falling", hysteresis = 100 },
+  { type = "linear", in_min = -1, in_max = 1 },
+]
+target = "trigger"
+range = [0, 1]
+
+[[voice]]
+name = "heat_shimmer"
+source = "air_temperature"
+transforms = [
+  { type = "smooth", tau_s = 30 },
+  { type = "linear", in_min = 5, in_max = 35 },
+]
+target = "detune"
+range = [0.0005, 0.01]
+
+[[voice]]
+name = "mist"
+source = "relative_humidity"
+transforms = [
+  { type = "smooth", tau_s = 30 },
+  { type = "linear", in_min = 30, in_max = 100 },
+]
+target = "mist"
+range = [0, 1]
+
+[[voice]]
+name = "air_reverb"
+source = "relative_humidity"
+transforms = [
+  { type = "smooth", tau_s = 60 },
+  { type = "linear", in_min = 15, in_max = 100 },
+]
+target = "reverb_mix"
+range = [0.12, 0.6]
+
+[[voice]]
+name = "humidity_bell"
+source = "relative_humidity"
+transforms = [
+  { type = "smooth", tau_s = 5 },
+  { type = "rate_of_change", window_s = 30 },
+  { type = "threshold", level = 0.08, direction = "rising", hysteresis = 0.04 },
+  { type = "linear", in_min = -1, in_max = 1 },
+]
+target = "trigger"
+range = [0, 1]
+
+[[voice]]
+name = "watering_swell"
+source = "soil_moisture"
+transforms = [
+  { type = "smooth", tau_s = 20 },
+  { type = "rate_of_change", window_s = 60 },
+  { type = "linear", in_min = 0, in_max = 0.15 },
+]
+target = "pitch"
+range = [62, 86]
+scale = { key = "D", scale = "major_pentatonic" }
+
+[[voice]]
+name = "wind_wash"
+source = "wind_speed"
+transforms = [
+  { type = "smooth", tau_s = 3 },
+  { type = "linear", in_min = 0, in_max = 15 },
+]
+target = "wind"
+range = [0, 1]
+
+[[voice]]
+name = "wind_chime"
+source = "wind_speed"
+transforms = [
+  { type = "smooth", tau_s = 2 },
+  { type = "threshold", level = 12, direction = "rising", hysteresis = 3 },
+  { type = "linear", in_min = -1, in_max = 1 },
+]
+target = "trigger"
+range = [0, 1]
