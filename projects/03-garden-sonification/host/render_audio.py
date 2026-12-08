@@ -3,9 +3,9 @@
 Each scene simulates a Camarillo day with ``weather_day``, runs it through the
 mapper with a preset (default ``presets/listening-demo.toml``), and plays a
 window of garden time, sped up, through a Python port of the SuperCollider
-voices in ``synth/supercollider/garden-m0.scd`` (its sine bells; the saw drone
-is replaced by a soft sine pad after Morgan's first listen), plus mist,
-water-pluck, wind and reverb voices.
+voices in ``synth/supercollider/garden-m0.scd`` (its sine bells), with no
+sustained drone: soft chord swells that come and go, sparse tones, water
+plucks, wind and reverb (Morgan asked for ambient, calm, no constant drone).
 
 It is for hearing what the mapping does before hardware and before the
 SuperCollider patch has been run; it is not the performance synth.
@@ -186,6 +186,22 @@ def midicps(m):
     return 440.0 * 2 ** ((np.asarray(m) - 69) / 12)
 
 
+def swell(out: np.ndarray, at: float, dur: float, tones, amp: float, det: float,
+          pan: float, rng: np.random.Generator) -> None:
+    """A soft chord that fades in and out again (sin² envelope), detuned L/R."""
+    i0 = int(at * SR)
+    n = min(int(dur * SR), len(out) - i0)
+    if n <= 0:
+        return
+    t = np.arange(n) / SR
+    env = np.sin(np.pi * t / (n / SR)) ** 2 * amp
+    for ch, sign in enumerate((-1, 1)):
+        g = math.cos((pan + 1) * math.pi / 4) if ch == 0 else math.sin((pan + 1) * math.pi / 4)
+        sig = sum(w * np.sin(2 * np.pi * f * (1 + sign * det / 2) * t + rng.uniform(0, 6.3))
+                  for f, w in tones)
+        out[i0:i0 + n, ch] += sig * env * g * 1.4
+
+
 def bell(out: np.ndarray, at: float, freq: float, amp: float, pan: float,
          decay: float = 4.0, partials=((1, 1), (2.01, 0.4), (3.03, 0.2))) -> None:
     """The patch's gardenBell: three sine partials, percussive envelope."""
@@ -225,6 +241,9 @@ def _reverb(x: np.ndarray, rng: np.random.Generator, rt60: float = 3.0) -> np.nd
 
 
 DORIAN_HIGH = [74, 76, 77, 79, 81, 83, 86]
+DORIAN_STEPS = [0, 2, 3, 5, 7, 9, 10, 12, 14]
+CHORDS = [(12, 19), (12, 15, 19), (14, 19, 24), (10, 17), (12, 17, 24), (7, 12, 15)]
+MASTER_GAIN = 3.0
 CHIME = [86, 88, 90, 93, 95, 98]  # D major pentatonic, high
 
 
@@ -233,33 +252,38 @@ def render(c: Controls, seconds: float, seed: int = 1) -> np.ndarray:
     rng = np.random.default_rng(seed)
     prng = random.Random(seed)
 
-    # Pad: soft sine partials (sub-octave, root, fifth, octaves), each a
-    # slowly breathing, detuned stereo pair. Light opens the upper partials.
-    f = _audio(midicps(_curve(c, "soil_drone", 45, nc, 4.0)), n)
-    det = _audio(_curve(c, "heat_shimmer", 0.004, nc, 2.0), n)
-    bright = _audio(_curve(c, "light_brightness", 0.5, nc, 2.0), n)
-    t = np.arange(n) / SR
-    drone = np.zeros((n, 2))
-    partials = [(0.5, 0.7, False), (1, 1.0, False), (1.5, 0.3, True), (2, 0.25, True),
-                (3, 0.1, True), (4, 0.05, True)]
-    for k, (r, w, upper) in enumerate(partials):
-        breath = 0.7 + 0.3 * np.sin(2 * np.pi * (0.031 + 0.017 * k) * t + 1.3 * k)
-        amp = w * breath * (bright if upper else 1.0)
-        for ch, sign in enumerate((-1, 1)):
-            ph = 2 * np.pi * np.cumsum(f * r * (1 + sign * det / 2)) / SR + rng.uniform(0, 6.3)
-            drone[:, ch] += np.sin(ph) * amp
-    drone *= 0.02
-
-    # Mist: high partials of the drone, swelling with humidity.
-    mist = _audio(_curve(c, "mist", 0.5, nc, 2.0), n) ** 2
-    sh = np.zeros((n, 2))
-    for k, (r, pan) in enumerate([(4, -0.6), (6.01, 0.5), (8.02, -0.2), (9.97, 0.7)]):
-        am = 0.5 + 0.5 * np.sin(2 * np.pi * (0.07 + 0.03 * k) * t + k)
-        sig = np.sin(2 * np.pi * np.cumsum(f * r) / SR) * am * mist * 0.006 / (1 + 0.4 * k)
-        sh[:, 0] += sig * math.cos((pan + 1) * math.pi / 4)
-        sh[:, 1] += sig * math.sin((pan + 1) * math.pi / 4)
+    # No sustained bed: soft chord swells that come and go with silence
+    # between them, and sparse single tones. Soil sets the harmonic centre,
+    # light sets how bright and how frequent they are, heat detunes the
+    # swells, and humidity adds high mist partials to them.
+    root = _curve(c, "soil_drone", 45, nc, 4.0)
+    bright = _curve(c, "light_brightness", 0.5, nc, 2.0)
+    det = _curve(c, "heat_shimmer", 0.002, nc, 2.0)
+    mist = _curve(c, "mist", 0.5, nc, 2.0)
+    pads = np.zeros((n, 2))
+    at = prng.uniform(0.5, 2.5)
+    while at < seconds - 4:
+        i = int(at * CR)
+        b, m = float(bright[i]), float(mist[i])
+        dur = prng.uniform(6, 11)
+        chord = prng.choice(CHORDS)
+        tones = [(float(midicps(root[i] + iv)), 1.0) for iv in chord]
+        tones += [(f * 2, 0.15 * b) for f, _ in tones]
+        if m > 0.3:
+            tones += [(float(midicps(root[i] + 12)) * r, 0.2 * m * m) for r in (4, 6.01)]
+        swell(pads, at, min(dur, seconds - at), tones, 0.03 * (0.6 + 0.4 * b),
+              float(det[i]), prng.uniform(-0.4, 0.4), rng)
+        at += dur * prng.uniform(0.55, 0.9) + prng.uniform(2, 5) * (1.6 - b)
 
     ev = np.zeros((n, 2))
+    at = prng.uniform(1, 4)
+    while at < seconds - 2:
+        i = int(at * CR)
+        b = float(bright[i])
+        bell(ev, at, float(midicps(root[i] + 24 + prng.choice(DORIAN_STEPS))),
+             0.045 * prng.uniform(0.5, 1), prng.uniform(-0.8, 0.8), decay=3.5,
+             partials=((1, 1), (2, 0.15), (3, 0.04)))
+        at += prng.expovariate(0.12 + 0.3 * b)
     for at in c.events.get("cloud_bell", []):
         bell(ev, at, float(midicps(prng.choice(DORIAN_HIGH))), 0.12, prng.uniform(-0.7, 0.7))
     for at in c.events.get("humidity_bell", []):
@@ -283,7 +307,7 @@ def render(c: Controls, seconds: float, seed: int = 1) -> np.ndarray:
             mix = bands[0] * (1 - w) + bands[1] * w + bands[2] * np.clip(w - 0.5, 0, 1)
             wind[:, ch] = mix * w ** 1.5 * 0.04
 
-    dry = drone + sh + ev + wind
+    dry = pads + ev + wind
     mix = _audio(_curve(c, "air_reverb", 0.3, nc, 2.0), n)[:, None]
     out = dry * (1 - mix * 0.5) + _reverb(dry, rng) * mix
 
@@ -292,9 +316,8 @@ def render(c: Controls, seconds: float, seed: int = 1) -> np.ndarray:
     env[:fade] = np.linspace(0, 1, fade) ** 2
     env[-fade:] = np.linspace(1, 0, fade) ** 2
     out *= env[:, None]
-    # Same pad loudness in every clip (so they compare): bells, plucks and
-    # chimes sit on top of it rather than being squashed to one level.
-    out *= 0.08 / (np.sqrt(np.mean(drone ** 2)) + 1e-12)
+    # Fixed gain, not normalised: a sparse night stays quieter than a storm.
+    out *= MASTER_GAIN
     out = np.tanh(out / 0.89) * 0.89
     return out
 

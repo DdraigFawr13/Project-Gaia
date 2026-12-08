@@ -2,11 +2,11 @@
 # clips (host/render_audio.py) sound different from one another.
 # A starting point for the M2 listening presets (O-3), not one of them.
 #
-#   soil moisture   -> pad root note (wetter soil, higher pad)
-#   light           -> pad brightness (level of the upper partials)
+#   soil moisture   -> harmonic centre of the swells and tones (wetter soil, higher)
+#   light           -> brightness and how often tones play
 #   light dropping  -> a bell when a cloud crosses the sun
-#   temperature     -> pad detune (hot air beats and shimmers)
-#   humidity        -> high "mist" partials and a wetter reverb
+#   temperature     -> swell detune (hot air shimmers)
+#   humidity        -> high "mist" partials in the swells and a wetter reverb
 #   humidity jump   -> a bell (rain, watering, someone breathing on it)
 #   soil rising     -> water plucks climbing a pentatonic scale
 #   wind (preview)  -> noise wash and wind chimes. There is no wind sensor yet:
