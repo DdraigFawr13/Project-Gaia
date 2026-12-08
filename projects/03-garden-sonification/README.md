@@ -32,6 +32,16 @@ python fetch_normals.py --lat 34.22 --lon -119.04 --out ../presets/climate/home.
 
 `--suite` writes one day of each type plus a watered clear day. Without `--climate` it uses `presets/climate/camarillo-ca.toml`, built from published normals for Camarillo (sources in the file). `temperate-example.toml` is illustrative, not a real place. Use `--utc-offset -7` for summer dates (daylight saving); the default is −8. Constants marked `assumption` in `weather_day.py` (soil drying rate, cloud cooling, light efficacy) are plausible values, not measurements: fit them to the first real log after M1.
 
+## Condition clips
+
+`host/render_audio.py` renders short clips of what the garden would sound like under set conditions in Camarillo: a dry hot afternoon, a just-watered morning, a foggy dawn, a windy day, a stormy day and a clear night. Each scene simulates the day with `weather_day.py`, maps it with `presets/listening-demo.toml` and plays one to two hours of garden time in 30 seconds as ambient sound with no sustained drone: soft chord swells that come and go, sparse tones, the SuperCollider patch's bells, water plucks, wind chimes and reverb. It needs numpy (`python -m pip install numpy`). From `host/`:
+
+```
+python render_audio.py --out ../data/audio --mp3          # every scene; --scene NAME for one
+```
+
+The wind voices run on a simulated `wind_speed` channel: no node has a wind sensor yet (D-05). The clips are a sketch of the mapping, not the final sound.
+
 ## M0 bench proof
 
 1. Install the [SuperCollider](https://supercollider.github.io/) IDE, open `synth/supercollider/garden-m0.scd` and run it (Ctrl+Enter inside the outer brackets).
@@ -50,6 +60,7 @@ python fetch_normals.py --lat 34.22 --lon -119.04 --out ../presets/climate/home.
 | `host/mapper/` | Transforms, scale quantizer, preset loader, engine, OSC output |
 | `host/bridge.py` | Node serial, synthetic day or a replayed CSV into the mapper, out as OSC, with a CSV log |
 | `host/weather_day.py`, `host/fetch_normals.py` | Weather-day simulator and the climate-file builder |
+| `host/render_audio.py` | Condition clips (WAV/MP3) from simulated days, for listening before hardware |
 | `presets/climate/` | Climate files (monthly normals) for the simulator |
 | `synth/` | Synthesizer patches (SuperCollider) |
 | `host/logger/` | Logger (M1) |
